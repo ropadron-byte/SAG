@@ -8,7 +8,7 @@ export default function ReportsPage() {
   const [dateRange, setDateRange] = useState({ from: '2026-06-01', to: '2026-06-09' });
 
   const reportTypes: { type: ReportType; label: string; icon: React.ElementType; color: string; bgColor: string }[] = [
-    { type: 'vehicles', label: 'Admisión Vehículos', icon: Car, color: 'text-blue-700', bgColor: 'bg-blue-100' },
+    { type: 'vehicles', label: 'Admisión Vehículos', icon: Car, color: 'text-[#013171]', bgColor: 'bg-blue-100' },
     { type: 'migration', label: 'Control Migratorio', icon: Users, color: 'text-indigo-700', bgColor: 'bg-indigo-100' },
     { type: 'sag', label: 'Declaración SAG', icon: Leaf, color: 'text-emerald-700', bgColor: 'bg-emerald-100' },
     { type: 'risk', label: 'Análisis Riesgo', icon: Brain, color: 'text-amber-700', bgColor: 'bg-amber-100' },
@@ -248,7 +248,7 @@ export default function ReportsPage() {
                 <p className="text-xs text-gray-500">Precisión de detección</p>
               </div>
               <div className="text-center">
-                <p className="text-3xl font-bold text-blue-700">2.3min</p>
+                <p className="text-3xl font-bold" style={{ color: '#013171' }}>2.3min</p>
                 <p className="text-xs text-gray-500">Tiempo promedio análisis</p>
               </div>
             </div>

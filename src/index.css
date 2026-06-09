@@ -4,20 +4,13 @@
 
 @layer base {
   :root {
-    --color-primary-50: #eff6ff;
-    --color-primary-100: #dbeafe;
-    --color-primary-200: #bfdbfe;
-    --color-primary-300: #93c5fd;
-    --color-primary-400: #60a5fa;
-    --color-primary-500: #1e40af;
-    --color-primary-600: #1e3a8a;
-    --color-primary-700: #1e3070;
-    --color-primary-800: #172554;
-    --color-primary-900: #0c1a3a;
-
-    --color-oea-blue: #0033a0;
-    --color-oea-red: #c4102e;
-    --color-oea-gold: #d4a843;
+    /* Colores oficiales OEA Aduanas Chile */
+    --aduana-navy:    #013171;
+    --aduana-navy-dk: #001f4d;
+    --aduana-navy-md: #012a5e;
+    --aduana-red:     #C22A22;
+    --aduana-red-dk:  #9e2019;
+    --aduana-red-lt:  #e83a31;
   }
 
   * {
@@ -35,7 +28,7 @@
 
 @layer components {
   .btn-primary {
-    @apply bg-blue-800 hover:bg-blue-900 text-white font-medium px-4 py-2 rounded-lg transition-all duration-200 shadow-sm hover:shadow-md active:scale-[0.98];
+    @apply bg-[#013171] hover:bg-[#012a5e] text-white font-medium px-4 py-2 rounded-lg transition-all duration-200 shadow-sm hover:shadow-md active:scale-[0.98];
   }
 
   .btn-secondary {
@@ -43,7 +36,7 @@
   }
 
   .btn-danger {
-    @apply bg-red-700 hover:bg-red-800 text-white font-medium px-4 py-2 rounded-lg transition-all duration-200 shadow-sm hover:shadow-md active:scale-[0.98];
+    @apply bg-[#C22A22] hover:bg-[#9e2019] text-white font-medium px-4 py-2 rounded-lg transition-all duration-200 shadow-sm hover:shadow-md active:scale-[0.98];
   }
 
   .btn-success {
@@ -55,11 +48,11 @@
   }
 
   .input-field {
-    @apply w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200;
+    @apply w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#013171] focus:border-transparent transition-all duration-200;
   }
 
   .select-field {
-    @apply w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200;
+    @apply w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#013171] focus:border-transparent transition-all duration-200;
   }
 
   .badge {
@@ -91,11 +84,11 @@
   }
 
   .sidebar-item-active {
-    @apply sidebar-item bg-blue-800 text-white shadow-sm;
+    @apply sidebar-item bg-[#C22A22] text-white shadow-sm;
   }
 
   .sidebar-item-inactive {
-    @apply sidebar-item text-gray-400 hover:text-white hover:bg-white/10;
+    @apply sidebar-item text-blue-200 hover:text-white hover:bg-white/10;
   }
 
   .stat-card {

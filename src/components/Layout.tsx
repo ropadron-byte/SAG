@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import {
-  Shield, LayoutDashboard, Car, UserCheck, Leaf, Brain,
+  LayoutDashboard, Car, UserCheck, Leaf, Brain,
   Clock, BarChart3, HelpCircle, Bell, LogOut, Menu, X, ChevronDown, Lock
 } from 'lucide-react';
 import type { User, ModulePage, UserRole, Alert } from '../types';
 import { mockAlerts } from '../data/mockData';
+import OEALogo, { AduanasChileLogo } from './AduanasLogo';
 
 interface LayoutProps {
   user: User;
@@ -73,7 +74,6 @@ export default function Layout({ user, currentPage, onNavigate, onLogout, childr
   const [alerts, setAlerts] = useState<Alert[]>(mockAlerts);
 
   const unreadCount = alerts.filter(a => !a.read).length;
-
   const accessibleItems = visibleNavItems(user.role);
 
   const markAsRead = (id: string) => {
@@ -97,35 +97,41 @@ export default function Layout({ user, currentPage, onNavigate, onLogout, childr
     supervisor: 'Supervisor',
   }[user.role];
 
-  const pageLabel = accessibleItems.find(n => n.page === currentPage)?.label ?? 'Dashboard';
+  const pageLabel = navItems.find(n => n.page === currentPage)?.label ?? 'Dashboard';
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
       {/* Sidebar Overlay (mobile) */}
       {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
+        <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={() => setSidebarOpen(false)} />
       )}
 
-      {/* Sidebar */}
-      <aside className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-gray-900 to-gray-950 flex flex-col transition-transform duration-300 lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        {/* Logo */}
-        <div className="p-5 border-b border-white/10">
+      {/* Sidebar — fondo azul marino oficial #013171 */}
+      <aside className={`fixed lg:static inset-y-0 left-0 z-50 w-64 flex flex-col transition-transform duration-300 lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        style={{ background: 'linear-gradient(180deg, #013171 0%, #001f4d 100%)' }}>
+
+        {/* Logo Aduanas Chile */}
+        <div className="px-5 py-4 border-b border-white/10">
+          {/* Franja roja superior (bandera chilena) */}
+          <div className="w-full h-1 rounded-full mb-4" style={{ background: 'linear-gradient(90deg, #C22A22 60%, #013171 60%)' }} />
+
+          {/* Logo OEA compacto */}
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-gradient-to-br from-oea-gold to-amber-500 rounded-lg flex items-center justify-center">
-              <Shield className="w-5 h-5 text-white" />
-            </div>
+            <OEALogo variant="icon" dark className="shrink-0" />
             <div>
-              <h1 className="text-white font-bold text-lg tracking-tight">SIGA</h1>
-              <p className="text-gray-500 text-[10px] uppercase tracking-widest">Gestión Aduanera</p>
+              <p className="text-white font-extrabold text-base tracking-tight leading-none">SIGA</p>
+              <p className="text-blue-300 text-[9px] uppercase tracking-widest mt-0.5">Gestión Aduanera</p>
             </div>
+          </div>
+
+          {/* Aduanas Chile badge */}
+          <div className="mt-3 pt-3 border-t border-white/10">
+            <AduanasChileLogo dark className="scale-90 origin-left" />
           </div>
         </div>
 
-        {/* Navigation - only accessible modules */}
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+        {/* Navigation */}
+        <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
           {accessibleItems.map(({ page, label, icon: Icon }) => (
             <button
               key={page}
@@ -137,17 +143,17 @@ export default function Layout({ user, currentPage, onNavigate, onLogout, childr
             </button>
           ))}
 
-          {/* Unavailable modules (locked) */}
+          {/* Módulos bloqueados */}
           {navItems.filter(item => !roleAccess[user.role].includes(item.page)).length > 0 && (
             <>
-              <div className="px-3 pt-4 pb-2">
-                <p className="text-[10px] uppercase tracking-widest text-gray-600 font-semibold">Sin acceso</p>
+              <div className="px-3 pt-4 pb-1.5">
+                <p className="text-[9px] uppercase tracking-widest text-white/30 font-semibold">Sin acceso</p>
               </div>
               {navItems.filter(item => !roleAccess[user.role].includes(item.page)).map(({ page, label, icon: Icon }) => (
                 <div
                   key={page}
-                  className="sidebar-item text-gray-700 cursor-not-allowed opacity-40"
-                  title={`Requiere permisos adicionales para acceder a ${label}`}
+                  className="sidebar-item text-white/20 cursor-not-allowed"
+                  title={`Requiere permisos para acceder a ${label}`}
                 >
                   <Icon className="w-[18px] h-[18px]" />
                   <span>{label}</span>
@@ -161,12 +167,13 @@ export default function Layout({ user, currentPage, onNavigate, onLogout, childr
         {/* User Info */}
         <div className="p-4 border-t border-white/10">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-blue-800 flex items-center justify-center text-white text-xs font-bold">
+            <div className="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0"
+              style={{ background: '#C22A22' }}>
               {user.avatar}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-white text-sm font-medium truncate">{user.name}</p>
-              <p className="text-gray-500 text-xs">{roleLabel}</p>
+              <p className="text-white text-sm font-semibold truncate">{user.name}</p>
+              <p className="text-blue-300 text-xs">{roleLabel}</p>
             </div>
           </div>
         </div>
@@ -183,11 +190,18 @@ export default function Layout({ user, currentPage, onNavigate, onLogout, childr
             >
               {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
-            <div>
-              <h2 className="text-lg font-bold text-gray-900">{pageLabel}</h2>
-              {!hasAccess(user.role, currentPage) && (
-                <span className="text-xs text-red-600 font-medium">Acceso restringido</span>
-              )}
+            <div className="flex items-center gap-3">
+              {/* Franja bandera chilena en header (mobile) */}
+              <div className="hidden sm:flex flex-col gap-0.5">
+                <div className="w-1 h-3 rounded-full" style={{ background: '#013171' }} />
+                <div className="w-1 h-3 rounded-full" style={{ background: '#C22A22' }} />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-gray-900">{pageLabel}</h2>
+                {!hasAccess(user.role, currentPage) && (
+                  <span className="text-xs font-medium" style={{ color: '#C22A22' }}>Acceso restringido</span>
+                )}
+              </div>
             </div>
           </div>
 
@@ -200,7 +214,8 @@ export default function Layout({ user, currentPage, onNavigate, onLogout, childr
               >
                 <Bell className="w-5 h-5" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-4.5 h-4.5 bg-red-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                  <span className="absolute -top-0.5 -right-0.5 w-[18px] h-[18px] text-white text-[10px] font-bold rounded-full flex items-center justify-center"
+                    style={{ background: '#C22A22' }}>
                     {unreadCount}
                   </span>
                 )}
@@ -212,17 +227,17 @@ export default function Layout({ user, currentPage, onNavigate, onLogout, childr
                   <div className="absolute right-0 top-12 w-80 bg-white rounded-xl shadow-xl border border-gray-200 z-50 fade-in overflow-hidden">
                     <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
                       <h3 className="text-sm font-semibold text-gray-900">Notificaciones</h3>
-                      <span className="text-xs text-blue-700 font-medium">{unreadCount} nuevas</span>
+                      <span className="text-xs font-medium" style={{ color: '#013171' }}>{unreadCount} nuevas</span>
                     </div>
                     <div className="max-h-72 overflow-y-auto">
                       {alerts.slice(0, 5).map(alert => (
                         <div
                           key={alert.id}
                           onClick={() => markAsRead(alert.id)}
-                          className={`px-4 py-3 border-b border-gray-50 cursor-pointer hover:bg-gray-50 transition-colors ${!alert.read ? 'bg-blue-50/30' : ''}`}
+                          className={`px-4 py-3 border-b border-gray-50 cursor-pointer hover:bg-gray-50 transition-colors ${!alert.read ? 'bg-blue-50/20' : ''}`}
                         >
                           <div className="flex items-start gap-2">
-                            {!alert.read && <div className="w-2 h-2 rounded-full bg-blue-600 mt-1.5 shrink-0" />}
+                            {!alert.read && <div className="w-2 h-2 rounded-full mt-1.5 shrink-0" style={{ background: '#013171' }} />}
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-medium text-gray-900 truncate">{alert.title}</p>
                               <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">{alert.message}</p>
@@ -245,7 +260,8 @@ export default function Layout({ user, currentPage, onNavigate, onLogout, childr
                 onClick={() => { setShowUserMenu(!showUserMenu); setShowNotifications(false); }}
                 className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
               >
-                <div className="w-8 h-8 rounded-full bg-blue-800 flex items-center justify-center text-white text-xs font-bold">
+                <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold"
+                  style={{ background: '#C22A22' }}>
                   {user.avatar}
                 </div>
                 <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
@@ -261,7 +277,8 @@ export default function Layout({ user, currentPage, onNavigate, onLogout, childr
                     </div>
                     <button
                       onClick={onLogout}
-                      className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-red-700 hover:bg-red-50 transition-colors"
+                      className="w-full flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-red-50 transition-colors"
+                      style={{ color: '#C22A22' }}
                     >
                       <LogOut className="w-4 h-4" />
                       Cerrar Sesión
@@ -279,6 +296,16 @@ export default function Layout({ user, currentPage, onNavigate, onLogout, childr
             {children}
           </div>
         </main>
+
+        {/* Footer */}
+        <footer className="px-6 py-3 border-t border-gray-100 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 rounded-sm" style={{ background: '#013171' }} />
+            <div className="w-3 h-3 rounded-sm" style={{ background: '#C22A22' }} />
+            <span className="text-xs text-gray-400 ml-1">Servicio Nacional de Aduanas de Chile</span>
+          </div>
+          <span className="text-xs text-gray-400">SIGA v2.0 — OEA</span>
+        </footer>
       </div>
     </div>
   );

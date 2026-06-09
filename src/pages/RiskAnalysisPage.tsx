@@ -107,9 +107,9 @@ export default function RiskAnalysisPage() {
       </div>
 
       {/* AI Analysis Panel */}
-      <div className="card p-5 bg-gradient-to-r from-gray-900 to-gray-800 border-0 text-white">
+      <div className="card p-5 border-0 text-white" style={{ background: 'linear-gradient(135deg, #013171 0%, #001f4d 100%)' }}>
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-oea-gold to-amber-400 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: '#C22A22' }}>
             <Brain className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -122,7 +122,7 @@ export default function RiskAnalysisPage() {
           <select
             value={analysisVehicleId}
             onChange={e => setAnalysisVehicleId(e.target.value)}
-            className="flex-1 px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white text-sm focus:outline-none focus:ring-2 focus:ring-oea-gold"
+            className="flex-1 px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white text-sm focus:outline-none focus:ring-2 focus:ring-red-400"
           >
             <option value="" className="text-gray-900">Seleccionar vehículo para análisis...</option>
             {mockVehicles.filter(v => !analyses.find(a => a.vehicleId === v.id)).map(v => (
@@ -132,7 +132,7 @@ export default function RiskAnalysisPage() {
           <button
             onClick={handleNewAnalysis}
             disabled={isAnalyzing || !analysisVehicleId}
-            className="px-6 py-2 rounded-lg bg-gradient-to-r from-oea-gold to-amber-400 text-gray-900 font-semibold text-sm flex items-center gap-2 hover:from-amber-400 hover:to-oea-gold transition-all disabled:opacity-50"
+            className="px-6 py-2 rounded-lg text-white font-semibold text-sm flex items-center gap-2 transition-all disabled:opacity-50 hover:opacity-90" style={{ background: '#C22A22' }}
           >
             {isAnalyzing ? (
               <>
@@ -170,7 +170,7 @@ export default function RiskAnalysisPage() {
         </div>
         <div className="card p-4 flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
-            <BarChart3 className="w-5 h-5 text-blue-700" />
+            <BarChart3 className="w-5 h-5" style={{ color: '#013171' }} />
           </div>
           <div>
             <p className="text-xl font-bold text-gray-900">{avgScore}</p>

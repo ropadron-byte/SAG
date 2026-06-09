@@ -4,23 +4,15 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: {
-          50: '#eff6ff',
-          100: '#dbeafe',
-          200: '#bfdbfe',
-          300: '#93c5fd',
-          400: '#60a5fa',
-          500: '#1e40af',
-          600: '#1e3a8a',
-          700: '#1e3070',
-          800: '#172554',
-          900: '#0c1a3a',
+        // Colores oficiales OEA Aduanas Chile (Manual de Identidad Corporativa 2023)
+        aduana: {
+          navy:    '#013171', // Pantone 288C — azul marino oficial
+          navyDk: '#001f4d', // variante oscura para fondos
+          navyMd: '#012a5e', // variante media
+          red:    '#C22A22', // Pantone 485C — rojo oficial
+          redDk:  '#9e2019', // variante oscura
+          redLt:  '#e83a31', // variante clara
         },
-        oea: {
-          blue: '#0033a0',
-          red: '#c4102e',
-          gold: '#d4a843',
-        }
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],

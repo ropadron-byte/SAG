@@ -61,12 +61,12 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
   return (
     <div className="space-y-6">
       {/* Welcome Banner */}
-      <div className="card p-6 bg-gradient-to-r from-blue-900 to-blue-800 border-0 text-white relative overflow-hidden">
+      <div className="card p-6 border-0 text-white relative overflow-hidden" style={{ background: 'linear-gradient(135deg, #013171 0%, #001f4d 100%)' }}>
         <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4" />
         <div className="absolute bottom-0 left-1/2 w-48 h-48 bg-white/5 rounded-full translate-y-1/2" />
         <div className="relative z-10">
           <div className="flex items-center gap-2 mb-3">
-            <Activity className="w-5 h-5 text-oea-gold" />
+            <Activity className="w-5 h-5" style={{ color: '#e8c568' }} />
             <span className="text-blue-200 text-sm font-medium">Panel de Control Operativo</span>
           </div>
           <h2 className="text-2xl font-bold mb-1">Bienvenido al Sistema SIGA</h2>
@@ -81,7 +81,7 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
         <button onClick={() => onNavigate('vehicles')} className="stat-card hover:bg-blue-50 group cursor-pointer">
           <div className="flex items-center justify-between">
             <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
-              <Car className="w-5 h-5 text-blue-700" />
+              <Car className="w-5 h-5" style={{ color: '#013171' }} />
             </div>
             <ArrowUpRight className="w-4 h-4 text-gray-300 group-hover:text-blue-500 transition-colors" />
           </div>
@@ -177,7 +177,7 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
         <div className="lg:col-span-3 card overflow-hidden">
           <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
             <h3 className="text-sm font-semibold text-gray-900">Vehículos Recientes</h3>
-            <button onClick={() => onNavigate('vehicles')} className="text-xs text-blue-700 font-medium hover:text-blue-900">
+            <button onClick={() => onNavigate('vehicles')} className="text-xs font-medium hover:opacity-75" style={{ color: '#013171' }}>
               Ver todos
             </button>
           </div>
