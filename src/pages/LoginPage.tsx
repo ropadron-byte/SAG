@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { Shield, Eye, EyeOff, ChevronRight } from 'lucide-react';
-import type { User, UserRole } from '../types';
-import { mockUsers } from '../data/mockData';
+import { Shield, Eye, EyeOff, ChevronRight, User, Lock, Users } from 'lucide-react';
+import type { User as UserType, UserRole } from '../types';
 
 interface LoginPageProps {
-  onLogin: (user: User) => void;
+  onLogin: (user: UserType) => void;
 }
 
 const roleLabels: Record<UserRole, string> = {
@@ -16,14 +15,23 @@ const roleLabels: Record<UserRole, string> = {
 };
 
 const roleDescriptions: Record<UserRole, string> = {
-  admin: 'Acceso completo al sistema',
-  aduanero: 'Gestión de admisión vehicular',
-  pdi: 'Control migratorio de personas',
-  sag: 'Inspección agropecuaria y sanitaria',
-  supervisor: 'Supervisión y reportes operativos',
+  admin: 'Acceso completo a todos los módulos',
+  aduanero: 'Admisión vehicular, riesgo y permanencia',
+  pdi: 'Control migratorio y análisis de riesgo',
+  sag: 'Declaraciones SAG e inspecciones',
+  supervisor: 'Reportes, permanencia y supervisión general',
+};
+
+const roleModules: Record<UserRole, string[]> = {
+  admin: ['Dashboard', 'Admisión Vehículos', 'Control Migratorio', 'Declaración SAG', 'Análisis de Riesgo', 'Permanencia', 'Reportes', 'Centro de Ayuda'],
+  aduanero: ['Dashboard', 'Admisión Vehículos', 'Análisis de Riesgo', 'Permanencia', 'Centro de Ayuda'],
+  pdi: ['Dashboard', 'Control Migratorio', 'Análisis de Riesgo', 'Centro de Ayuda'],
+  sag: ['Dashboard', 'Declaración SAG', 'Permanencia', 'Centro de Ayuda'],
+  supervisor: ['Dashboard', 'Reportes', 'Permanencia', 'Centro de Ayuda'],
 };
 
 export default function LoginPage({ onLogin }: LoginPageProps) {
+  const [name, setName] = useState('');
   const [selectedRole, setSelectedRole] = useState<UserRole>('admin');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -32,17 +40,26 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
 
   const handleLogin = () => {
     setError('');
+
+    if (!name.trim()) {
+      setError('Ingrese su nombre para continuar');
+      return;
+    }
+    if (!password.trim()) {
+      setError('Ingrese la contraseña para continuar');
+      return;
+    }
+
     setIsLoading(true);
 
     setTimeout(() => {
-      const user = mockUsers.find(u => u.role === selectedRole);
-      if (user && password) {
-        onLogin(user);
-      } else if (!password) {
-        setError('Ingrese la contraseña para continuar');
-      } else {
-        setError('Credenciales inválidas');
-      }
+      const initials = name.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+      onLogin({
+        id: `user-${Date.now()}`,
+        name: name.trim(),
+        role: selectedRole,
+        avatar: initials,
+      });
       setIsLoading(false);
     }, 800);
   };
@@ -95,7 +112,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
               <div className="flex items-start gap-3">
                 <div className="w-2 h-2 rounded-full bg-oea-gold mt-2 shrink-0" />
                 <p className="text-blue-200 text-sm leading-relaxed">
-                  Coordinación entre Aduana, PDI y SAG en un solo plataforma
+                  Coordinación entre Aduana, PDI y SAG en una sola plataforma
                 </p>
               </div>
             </div>
@@ -123,12 +140,29 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
 
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Iniciar Sesión</h2>
-            <p className="text-gray-500 text-sm">Seleccione su rol e ingrese sus credenciales</p>
+            <p className="text-gray-500 text-sm">Complete sus datos y seleccione un rol</p>
+          </div>
+
+          {/* Name Field */}
+          <div className="mb-5">
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+              <span className="flex items-center gap-1.5"><User className="w-3.5 h-3.5" /> Nombre</span>
+            </label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => { setName(e.target.value); setError(''); }}
+              onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
+              placeholder="Ingrese su nombre completo"
+              className="input-field"
+            />
           </div>
 
           {/* Role Selection */}
-          <div className="mb-6">
-            <label className="block text-sm font-semibold text-gray-700 mb-3">Rol de Usuario</label>
+          <div className="mb-5">
+            <label className="block text-sm font-semibold text-gray-700 mb-3">
+              <span className="flex items-center gap-1.5"><Users className="w-3.5 h-3.5" /> Rol de Usuario</span>
+            </label>
             <div className="grid grid-cols-1 gap-2">
               {(Object.keys(roleLabels) as UserRole[]).map((role) => (
                 <button
@@ -154,9 +188,25 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
             </div>
           </div>
 
+          {/* Modules visible for selected role */}
+          {selectedRole && (
+            <div className="mb-5 px-4 py-3 bg-gray-100 rounded-lg border border-gray-200">
+              <p className="text-xs font-semibold text-gray-600 mb-2">Módulos accesibles con este rol:</p>
+              <div className="flex flex-wrap gap-1.5">
+                {roleModules[selectedRole].map(mod => (
+                  <span key={mod} className="px-2 py-0.5 bg-blue-100 text-blue-800 text-[11px] font-medium rounded-full">
+                    {mod}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Password Field */}
           <div className="mb-6">
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Contraseña</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+              <span className="flex items-center gap-1.5"><Lock className="w-3.5 h-3.5" /> Contraseña</span>
+            </label>
             <div className="relative">
               <input
                 type={showPassword ? 'text' : 'password'}

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import {
   Shield, LayoutDashboard, Car, UserCheck, Leaf, Brain,
-  Clock, BarChart3, HelpCircle, Bell, LogOut, Menu, X, ChevronDown
+  Clock, BarChart3, HelpCircle, Bell, LogOut, Menu, X, ChevronDown, Lock
 } from 'lucide-react';
-import type { User, ModulePage, Alert } from '../types';
+import type { User, ModulePage, UserRole, Alert } from '../types';
 import { mockAlerts } from '../data/mockData';
 
 interface LayoutProps {
@@ -14,7 +14,15 @@ interface LayoutProps {
   children: React.ReactNode;
 }
 
-const navItems: { page: ModulePage; label: string; icon: React.ElementType; roles?: string[] }[] = [
+const roleAccess: Record<UserRole, ModulePage[]> = {
+  admin: ['dashboard', 'vehicles', 'migration', 'sag', 'risk', 'stay', 'reports', 'support'],
+  aduanero: ['dashboard', 'vehicles', 'risk', 'stay', 'support'],
+  pdi: ['dashboard', 'migration', 'risk', 'support'],
+  sag: ['dashboard', 'sag', 'stay', 'support'],
+  supervisor: ['dashboard', 'reports', 'stay', 'support'],
+};
+
+const navItems: { page: ModulePage; label: string; icon: React.ElementType }[] = [
   { page: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { page: 'vehicles', label: 'Admisión Vehículos', icon: Car },
   { page: 'migration', label: 'Control Migratorio', icon: UserCheck },
@@ -25,6 +33,39 @@ const navItems: { page: ModulePage; label: string; icon: React.ElementType; role
   { page: 'support', label: 'Centro de Ayuda', icon: HelpCircle },
 ];
 
+const visibleNavItems = (role: UserRole) =>
+  navItems.filter(item => roleAccess[role].includes(item.page));
+
+export function hasAccess(role: UserRole, page: ModulePage): boolean {
+  return roleAccess[role].includes(page);
+}
+
+export function AccessDenied({ role, onNavigate }: { role: UserRole; onNavigate: (page: ModulePage) => void }) {
+  const roleLabel = {
+    admin: 'Administrador',
+    aduanero: 'Funcionario Aduanero',
+    pdi: 'Control Migratorio (PDI)',
+    sag: 'Inspector SAG',
+    supervisor: 'Supervisor',
+  }[role];
+
+  return (
+    <div className="flex flex-col items-center justify-center py-20 text-center fade-in">
+      <div className="w-16 h-16 rounded-2xl bg-gray-100 flex items-center justify-center mb-5">
+        <Lock className="w-8 h-8 text-gray-400" />
+      </div>
+      <h3 className="text-xl font-bold text-gray-900 mb-2">Acceso Restringido</h3>
+      <p className="text-sm text-gray-500 max-w-sm mb-1">
+        Su rol <span className="font-semibold text-gray-700">{roleLabel}</span> no tiene permisos para acceder a este módulo.
+      </p>
+      <p className="text-xs text-gray-400 mb-6">Contacte al administrador si requiere acceso adicional.</p>
+      <button onClick={() => onNavigate('dashboard')} className="btn-primary">
+        Volver al Dashboard
+      </button>
+    </div>
+  );
+}
+
 export default function Layout({ user, currentPage, onNavigate, onLogout, children }: LayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -32,6 +73,8 @@ export default function Layout({ user, currentPage, onNavigate, onLogout, childr
   const [alerts, setAlerts] = useState<Alert[]>(mockAlerts);
 
   const unreadCount = alerts.filter(a => !a.read).length;
+
+  const accessibleItems = visibleNavItems(user.role);
 
   const markAsRead = (id: string) => {
     setAlerts(prev => prev.map(a => a.id === id ? { ...a, read: true } : a));
@@ -53,6 +96,8 @@ export default function Layout({ user, currentPage, onNavigate, onLogout, childr
     sag: 'Inspector SAG',
     supervisor: 'Supervisor',
   }[user.role];
+
+  const pageLabel = accessibleItems.find(n => n.page === currentPage)?.label ?? 'Dashboard';
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
@@ -79,9 +124,9 @@ export default function Layout({ user, currentPage, onNavigate, onLogout, childr
           </div>
         </div>
 
-        {/* Navigation */}
+        {/* Navigation - only accessible modules */}
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {navItems.map(({ page, label, icon: Icon }) => (
+          {accessibleItems.map(({ page, label, icon: Icon }) => (
             <button
               key={page}
               onClick={() => { onNavigate(page); setSidebarOpen(false); }}
@@ -91,6 +136,26 @@ export default function Layout({ user, currentPage, onNavigate, onLogout, childr
               <span>{label}</span>
             </button>
           ))}
+
+          {/* Unavailable modules (locked) */}
+          {navItems.filter(item => !roleAccess[user.role].includes(item.page)).length > 0 && (
+            <>
+              <div className="px-3 pt-4 pb-2">
+                <p className="text-[10px] uppercase tracking-widest text-gray-600 font-semibold">Sin acceso</p>
+              </div>
+              {navItems.filter(item => !roleAccess[user.role].includes(item.page)).map(({ page, label, icon: Icon }) => (
+                <div
+                  key={page}
+                  className="sidebar-item text-gray-700 cursor-not-allowed opacity-40"
+                  title={`Requiere permisos adicionales para acceder a ${label}`}
+                >
+                  <Icon className="w-[18px] h-[18px]" />
+                  <span>{label}</span>
+                  <Lock className="w-3 h-3 ml-auto" />
+                </div>
+              ))}
+            </>
+          )}
         </nav>
 
         {/* User Info */}
@@ -119,9 +184,10 @@ export default function Layout({ user, currentPage, onNavigate, onLogout, childr
               {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
             <div>
-              <h2 className="text-lg font-bold text-gray-900">
-                {navItems.find(n => n.page === currentPage)?.label ?? 'Dashboard'}
-              </h2>
+              <h2 className="text-lg font-bold text-gray-900">{pageLabel}</h2>
+              {!hasAccess(user.role, currentPage) && (
+                <span className="text-xs text-red-600 font-medium">Acceso restringido</span>
+              )}
             </div>
           </div>
 
